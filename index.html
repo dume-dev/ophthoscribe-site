@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OphthoScribe</title>
+<meta name="description" content="A small, free Chrome extension for eye-care notes: abbreviation expansion, slash templates and an EyeWiki reading mode. Everything runs on your own computer.">
+<link rel="icon" type="image/svg+xml" href="logo-mark.svg">
+<meta property="og:title" content="OphthoScribe">
+<meta property="og:description" content="Templates, abbreviations and a reading mode for ophthalmology notes. Free, and everything stays on your computer.">
+<style>
+:root{
+  --paper:#FFFFFF; --app:#F8FAFC; --subtle:#F1F5F9; --bevel:#E2E8F0; --rule:#CBD5E1;
+  --ink:#0F172A; --slate:#475569; --muted:#64748B;
+  --coral:#F97316; --coral-hover:#EA580C; --coral-text:#C2410C; --coral-soft:#FFF7ED;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+.mark-dark,.word-dark{display:none !important}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#0B1120; --app:#0F172A; --subtle:#1E293B; --bevel:#334155; --rule:#334155;
+    --ink:#F1F5F9; --slate:#CBD5E1; --muted:#94A3B8;
+    --coral-text:#FB923C; --coral-soft:#2A1A0E;
+  }
+  .mark-light,.word-light{display:none !important}
+  .mark-dark,.word-dark{display:inline-block !important}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 var(--sans)}
+a{color:var(--coral-text);text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--coral-hover)}
+.wrap{max-width:700px;margin:0 auto;padding:0 20px}
+
+/* masthead */
+header.top{border-bottom:1px solid var(--rule)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+header.top img{height:30px;width:auto;display:block}
+header nav a{font-size:15px;color:var(--slate);text-decoration:none;margin-left:22px}
+header nav a:hover{color:var(--ink)}
+
+/* intro */
+.intro{padding:72px 0 28px}
+.eyebrow{font:13px/1 var(--mono);color:var(--muted);letter-spacing:.02em;margin:0 0 22px}
+h1{font:600 46px/1.1 var(--serif);letter-spacing:-.015em;margin:0 0 22px}
+h1 em{font-style:italic;color:var(--coral-text)}
+.lede{font-size:20px;line-height:1.55;color:var(--slate);margin:0 0 30px;max-width:36em}
+.cta{display:inline-block;background:var(--ink);color:var(--paper);text-decoration:none;padding:11px 20px;border-radius:6px;font-weight:600;font-size:16px}
+.cta:hover{color:var(--paper);background:var(--coral-hover)}
+.cta-note{display:block;margin-top:12px;font-size:14px;color:var(--muted)}
+
+/* the sample note */
+figure.note{margin:48px 0 8px}
+.sheet{background:var(--app);border:1px solid var(--rule);border-radius:4px;padding:22px 24px 20px;font:15px/1.8 var(--mono);color:var(--ink);position:relative;box-shadow:0 1px 0 var(--bevel),0 2px 0 var(--paper),0 3px 0 var(--bevel)}
+.sheet .typed{color:var(--muted)}
+.sheet .blank{color:var(--coral-text);background:var(--coral-soft);border-radius:2px;padding:0 1px}
+.sheet .caret{display:inline-block;width:1px;height:1.05em;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sheet .caret{animation:none}}
+.sheet .lbl{color:var(--slate);font-weight:600}
+.ul{text-decoration:underline dotted var(--coral);text-decoration-thickness:2px;text-underline-offset:4px}
+figcaption{font:italic 15px/1.5 var(--serif);color:var(--muted);margin-top:14px;padding-left:2px}
+
+/* sections */
+section{padding:46px 0 10px}
+h2{font:600 30px/1.2 var(--serif);letter-spacing:-.01em;margin:0 0 6px}
+.num{font:13px var(--mono);color:var(--coral-text);display:block;margin-bottom:10px}
+h3{font:600 19px/1.35 var(--sans);margin:30px 0 6px}
+p{margin:0 0 16px}
+.quiet{color:var(--slate)}
+hr.rule{border:0;border-top:1px solid var(--rule);margin:46px 0 0}
+
+kbd{font:600 13px/1 var(--mono);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-bottom-width:3px;border-radius:5px;padding:3px 7px 2px;white-space:nowrap}
+code{font:14px var(--mono);background:var(--subtle);border-radius:4px;padding:1px 5px;color:var(--ink)}
+
+/* feature list as a definition list, not cards */
+dl.feat{margin:20px 0 0}
+dl.feat dt{font:600 18px/1.35 var(--serif);margin:26px 0 4px}
+dl.feat dt:first-child{margin-top:8px}
+dl.feat dd{margin:0;color:var(--slate)}
+
+/* steps */
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:18px 0 0}
+ol.steps>li{counter-increment:s;position:relative;padding-left:44px;margin:0 0 18px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border:1px solid var(--rule);border-bottom-width:3px;border-radius:6px;font:600 14px/25px var(--mono);text-align:center;color:var(--ink);background:var(--paper)}
+
+/* aside notes */
+.aside{border-left:3px solid var(--coral);padding:4px 0 4px 18px;margin:28px 0;font:17px/1.6 var(--serif);color:var(--ink)}
+.aside p:last-child{margin-bottom:0}
+.aside .sig{display:block;font:14px var(--sans);color:var(--muted);margin-top:8px}
+
+/* permissions table */
+table.perm{width:100%;border-collapse:collapse;margin:18px 0 8px;font-size:16px}
+table.perm th,table.perm td{text-align:left;vertical-align:top;padding:12px 0;border-top:1px solid var(--rule)}
+table.perm th{width:34%;font:14px/1.5 var(--mono);color:var(--ink);padding-right:16px;font-weight:600}
+table.perm td{color:var(--slate)}
+table.perm tr:last-child th,table.perm tr:last-child td{border-bottom:1px solid var(--rule)}
+
+/* full policy */
+details.policy{margin:26px 0 0;border:1px solid var(--rule);border-radius:6px;background:var(--app)}
+details.policy summary{cursor:pointer;list-style:none;padding:15px 18px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+details.policy summary::-webkit-details-marker{display:none}
+details.policy summary::after{content:"+";font:400 22px/1 var(--mono);color:var(--coral-text)}
+details.policy[open] summary::after{content:"\2212"}
+details.policy summary:hover{color:var(--coral-text)}
+details.policy summary:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.policy-body{padding:4px 22px 22px;border-top:1px solid var(--rule);font-size:16px}
+.policy-body h4{font:600 16px/1.4 var(--sans);margin:24px 0 6px}
+.policy-body ul{padding-left:20px;margin:0 0 14px}
+.policy-body li{margin-bottom:6px}
+.policy-body .eff{font:13px var(--mono);color:var(--muted);margin:18px 0 0}
+
+footer{margin-top:64px;border-top:1px solid var(--rule);padding:28px 0 48px;font-size:14px;color:var(--muted)}
+footer p{margin:0 0 8px}
+
+@media (max-width:560px){
+  body{font-size:16px}
+  .intro{padding:44px 0 16px}
+  h1{font-size:34px}
+  .lede{font-size:18px}
+  h2{font-size:26px}
+  header nav a{margin-left:14px;font-size:14px}
+  header nav a.hide-sm{display:none}
+  .sheet{padding:16px;font-size:13px}
+  table.perm th,table.perm td{display:block;width:auto;padding:0}
+  table.perm th{padding-top:12px}
+  table.perm td{border-top:0;padding:2px 0 12px}
+  table.perm tr:last-child th{border-bottom:0}
+  .policy-body{padding:4px 16px 18px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a href="#" aria-label="OphthoScribe home">
+      <img class="word-light" src="logo-wordmark-light.svg" alt="OphthoScribe">
+      <img class="word-dark" src="logo-wordmark-dark.svg" alt="OphthoScribe">
+    </a>
+    <nav>
+      <a href="#features" class="hide-sm">Features</a>
+      <a href="#how">How to use</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="intro">
+    <p class="eyebrow">A Chrome extension for eye-care notes</p>
+    <h1>Write the note, not the <em>boilerplate</em>.</h1>
+    <p class="lede">OphthoScribe adds note templates, abbreviation expansion and an ophthalmology reading mode to the web-based charting system you already use. It's free, it has no account, and nothing you type ever leaves your computer.</p>
+    <a class="cta" href="#how">How to get started</a>
+    <span class="cta-note">Chrome Web Store link coming soon.</span>
+
+    <figure class="note" aria-label="Example of a template being filled in">
+      <div class="sheet">
+        <span class="typed">/pod1</span> &rarr;<br>
+        <span class="lbl">POD1 s/p</span> <span class="blank">«»</span> <span class="lbl">OD</span><br>
+        VA cc: 20/<span class="blank">«»</span><span class="caret"></span> &nbsp; IOP: <span class="blank">«»</span> mmHg<br>
+        AC: deep and quiet, no <span class="ul">hypopyon</span><br>
+        Plan: <span class="blank">«»</span>
+      </div>
+      <figcaption>Type a shortcut, the template drops in, and <kbd>Alt</kbd>&thinsp;<kbd>J</kbd> hops you to each blank. Dotted terms open an EyeWiki article.</figcaption>
+    </figure>
+  </div>
+
+  <section id="who">
+    <span class="num">01</span>
+    <h2>Who it's for</h2>
+    <p>Mostly for people who chart in a browser. If your EMR runs in Chrome and doesn't have good templates or text expansion, or it does but you've never found the hour to set them up, OphthoScribe comes ready to go with ophthalmology templates and abbreviations already written. It's one small tool that does all of it, so there's nothing to stitch together.</p>
+    <p>It's also for learners. Medical students, residents and anyone new to eye care can turn on Learner Mode and follow an unfamiliar term straight to a reading article, then the next one, and the next. Falling down that rabbit hole is kind of the point.</p>
+  </section>
+
+  <section id="features">
+    <span class="num">02</span>
+    <h2>What it does</h2>
+    <dl class="feat">
+      <dt>Slash templates</dt>
+      <dd>Type <code>/</code> and a shortcut, like <code>/pod1</code> or <code>/normal</code>, and a full note template appears. Around 45 come built in. Typing <code>/</code> on its own opens a small finder so you don't have to memorise them.</dd>
+
+      <dt>Blanks you can jump between</dt>
+      <dd>Templates use a <code>«»</code> marker wherever something still needs filling in. Press <kbd>⌥</kbd>&thinsp;<kbd>J</kbd> on a Mac or <kbd>Alt</kbd>&thinsp;<kbd>J</kbd> on Windows to jump to the next one. Templates can also fill in today's date and your preferred visual acuity format (20/, 6/, or none).</dd>
+
+      <dt>Abbreviation expansion</dt>
+      <dd>Short forms like <code>pod1</code> expand into full words as you type. Well over a hundred are included, each one can be switched on or off, and you can add your own.</dd>
+
+      <dt>Learner Mode</dt>
+      <dd>When it's on, ophthalmology terms on the page get a dotted underline. Click one to open a related article on <a href="https://eyewiki.org" rel="noopener noreferrer">EyeWiki</a> in a new tab. Some abbreviations mean two different things in eye care (PVD, for instance), so those show both meanings and let you pick.</dd>
+
+      <dt>Minimal Mode, favourites and backup</dt>
+      <dd>Star the templates and abbreviations you actually use and hide the rest. You can export your settings to a file and import them on another computer.</dd>
+    </dl>
+  </section>
+
+  <section id="how">
+    <span class="num">03</span>
+    <h2>How to use it</h2>
+
+    <h3>Turn it on for a website</h3>
+    <p class="quiet">OphthoScribe starts switched off everywhere. You turn it on one website at a time, so it never sees pages you didn't choose.</p>
+    <ol class="steps">
+      <li>Open your charting website, then click the OphthoScribe icon in Chrome's toolbar.</li>
+      <li>Under <em>This Website</em>, press <strong>Enable</strong>. Chrome will ask if you want to allow access to that site. Say yes.</li>
+      <li><strong>Refresh the page.</strong> This is the step people forget. The extension only starts working on a page after it reloads.</li>
+    </ol>
+    <p class="quiet">You can switch it off for a site at any time, or use <em>Turn Off</em> at the top of the popup to pause it everywhere.</p>
+
+    <h3>Templates and the «» markers</h3>
+    <p>In any text box on an enabled site, type <code>/</code> followed by a template's shortcut. The template replaces what you typed. Then press <kbd>⌥</kbd>&thinsp;<kbd>J</kbd> (Mac) or <kbd>Alt</kbd>&thinsp;<kbd>J</kbd> (Windows) to land on the first <code>«»</code>, type your finding, and press it again for the next. If you forget a shortcut, type <code>/</code> by itself and pick from the list.</p>
+
+    <h3>Making and editing templates</h3>
+    <p>Open the <em>Templates</em> tab in the popup. Press <strong>+ Add</strong> to write a new one: give it a name, a shortcut (you can give it more than one, like <code>/dryeye|/de</code>), and the text. Use <strong>+ Insert «»</strong> to drop a blank wherever you'll want to jump to later. Any built-in template can be edited the same way, and <strong>Reset Original</strong> puts it back if you change your mind.</p>
+
+    <h3>Switching abbreviations on and off</h3>
+    <p>The <em>Abbreviations</em> tab lists every short form. Flip any of them off if it gets in your way, filter by favourites or by what's active, or add your own with <strong>+ Add</strong>. Not all of them are on by default, so it's worth a quick look through the list to switch on the ones you'd use.</p>
+
+    <div class="aside">
+      <p>A small request, while we're on abbreviations. Expanding them takes a second here, and it can save someone else a lot more. The person reading your note might be a nurse, a GP, the ER team at 3 a.m., a colleague in another country, or the patient. To them, a line of eye-care shorthand can be genuinely unreadable, and that's how things get missed between teams. If you can, let OphthoScribe spell things out in the notes you leave behind.</p>
+      <span class="sig">Alphabet soup keeps people out. Full words let them in.</span>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <span class="num">04</span>
+    <h2>Privacy, in plain words</h2>
+    <p>OphthoScribe was built for hospital computers and patient charts, so it was designed to know as little as possible. There is no account, no server, no analytics and no ads. Everything happens inside your own browser. The text you type is read in the moment so a shortcut can be expanded, and then it's gone. It isn't saved, logged, or sent anywhere.</p>
+    <p>The only things the extension stores are your own settings: which sites you've enabled, your favourites, and any templates or abbreviations you've written. Those stay on your computer and don't sync. Please keep patient details out of your custom templates, since those are saved.</p>
+
+    <h3>Why it asks for each permission</h3>
+    <table class="perm">
+      <tr><th>Access to sites you enable</th><td>Needed to notice the shortcut you just typed and replace it, and to underline terms in Learner Mode. Chrome bundles "read" and "change" into a single permission, which is why the wording sounds broader than what's actually happening. It only applies to sites you turn on yourself.</td></tr>
+      <tr><th>storage</th><td>Saves your settings on this computer.</td></tr>
+      <tr><th>activeTab</th><td>Gives brief access to the current tab when you click the icon or press the jump shortcut, so the popup knows which site you're on.</td></tr>
+      <tr><th>scripting</th><td>Lets the jump-to-blank shortcut work when you press it.</td></tr>
+    </table>
+    <p class="quiet">If you share a computer, the <em>Turn Off</em> button pauses everything in one click.</p>
+
+    <details class="policy">
+      <summary>Read the full privacy policy</summary>
+      <div class="policy-body">
+        <p class="eff">Effective December 4, 2026</p>
+
+        <h4>Overview</h4>
+        <p>OphthoScribe is a Chrome extension that provides text templates, abbreviation expansion and an optional reading mode that links ophthalmology terms to EyeWiki. It has no user accounts, no backend server, no analytics, no advertising and no third-party tracking. We do not collect, sell, share or transfer personal information or health information.</p>
+
+        <h4>Website access</h4>
+        <ul>
+          <li>The extension works on a website only after you choose "Enable" for that site and approve Chrome's permission prompt. You can remove that access at any time.</li>
+          <li>On enabled sites, the text you type is processed locally, in your browser, to detect shortcuts and expand them. It is not stored, logged or transmitted.</li>
+          <li>When Learner Mode is on, the extension also reads visible, non-editable text on enabled pages to find ophthalmology terms to underline. This also happens locally and nothing is retained.</li>
+          <li>Clicking the extension icon gives it temporary access to the current tab so it can identify the site. The jump-to-blank shortcut (⌥J / Alt+J) uses the same temporary access.</li>
+        </ul>
+
+        <h4>What is stored</h4>
+        <ul>
+          <li>Your settings are stored locally with Chrome's storage, on your device only, and are not synced. These include enabled and paused sites, favourites, on/off choices, and any custom templates or abbreviations you create.</li>
+          <li>"Export Backup" saves those settings to a file on your computer that you control. Nothing is uploaded.</li>
+          <li>Do not put patient-identifying information in custom templates or abbreviations, because those are saved as settings.</li>
+        </ul>
+
+        <h4>EyeWiki links</h4>
+        <ul>
+          <li>Clicking an underlined term opens an EyeWiki article in a new tab. The link is opened without a referrer, so EyeWiki is not told which page you came from, and none of the page's text is sent.</li>
+          <li>Like any website you visit, EyeWiki receives standard connection information when the article loads. EyeWiki is operated by the American Academy of Ophthalmology, and its handling of that information is covered by the <a href="https://www.aao.org/privacy-policy" rel="noopener noreferrer">AAO's privacy policy</a>.</li>
+        </ul>
+
+        <h4>Not affiliated</h4>
+        <p>OphthoScribe is an independent project. It is not affiliated with, endorsed by or sponsored by EyeWiki or the American Academy of Ophthalmology. It only links to publicly available EyeWiki articles and does not copy their content.</p>
+
+        <h4>Not medical advice</h4>
+        <p>Templates and expansions are writing aids. You remain responsible for the accuracy and appropriateness of everything in your clinical documentation.</p>
+
+        <h4>Chrome Web Store policy</h4>
+        <p>The use of information by OphthoScribe adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.</p>
+
+        <h4>Changes</h4>
+        <p>If this policy changes, the updated version will be posted on this page with a new effective date.</p>
+
+        <h4>Contact</h4>
+        <p>Questions can be sent through the Support link on OphthoScribe's Chrome Web Store listing.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="about">
+    <span class="num">05</span>
+    <h2>Who made this</h2>
+    <p>OphthoScribe was made by a medical student. It's a non-profit side project: completely free, no premium version, no ads, nothing to sell. It exists because it seemed useful.</p>
+    <p>It isn't connected to EyeWiki or the American Academy of Ophthalmology in any way. Learner Mode simply links to their freely available articles, which are worth reading for their own sake.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>OphthoScribe. Free and non-profit. Not affiliated with EyeWiki or the AAO.</p>
+    <p>This page has no cookies, no trackers and no outside scripts.</p>
+  </div>
+</footer>
+
+</body>
+</html>
