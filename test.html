@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OphthoScribe — Live Test Page</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #ea580c;
+      --indigo: #4f46e5;
+      --badge-dual-bg: #fff7ed;
+      --badge-dual-text: #c2410c;
+      --badge-ddx-bg: #eef2ff;
+      --badge-ddx-text: #4338ca;
+      --input-bg: #ffffff;
+    }
+    body.dark {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0b1220;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #fb923c;
+      --indigo: #818cf8;
+      --badge-dual-bg: #431407;
+      --badge-dual-text: #fdba74;
+      --badge-ddx-bg: #1e1b4b;
+      --badge-ddx-text: #a5b4fc;
+      --input-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .header-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    button.theme-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.theme-btn:hover {
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 1000px;
+      margin: 28px auto 64px;
+      padding: 0 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .banner h2 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+    .banner ol {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .stat-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 22px 24px;
+    }
+    section.card h2 {
+      margin: 0 0 6px;
+      font-size: 1.15rem;
+    }
+    section.card .subtitle {
+      margin: 0 0 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .note-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .note-box:last-child {
+      margin-bottom: 0;
+    }
+    .note-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ros-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .category-block h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .ddx-row {
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+    @media (max-width: 680px) {
+      .ddx-row { grid-template-columns: 1fr; }
+    }
+    .ddx-card-name {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .ddx-triggers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 0.92rem;
+    }
+    .trigger-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      user-select: none;
+    }
+    .tag-dual {
+      background: var(--badge-dual-bg);
+      color: var(--badge-dual-text);
+    }
+    .tag-ddx {
+      background: var(--badge-ddx-bg);
+      color: var(--badge-ddx-text);
+    }
+    .term-group {
+      margin-bottom: 16px;
+    }
+    .term-group h3 {
+      margin: 0 0 6px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    .term-wall {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      line-height: 1.8;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 8px 0;
+      color: var(--accent);
+    }
+    textarea, .editable-box {
+      width: 100%;
+      min-height: 120px;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    .editable-box {
+      margin-top: 12px;
+      font-family: inherit;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 0 24px 40px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>OphthoScribe &mdash; Live Test Page</h1>
+        <p>Permanent sandbox for testing Learner Mode, Differential Diagnosis Mode, ROS negation, and text expansion.</p>
+      </div>
+      <div class="controls">
+        <button class="theme-btn" id="themeToggle" type="button">Toggle Dark Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="banner">
+      <h2>How to test on this page</h2>
+      <ol>
+        <li>Click the <strong>OphthoScribe</strong> icon in your Chrome toolbar and click <strong>Enable on this site</strong>.</li>
+        <li>Toggle <strong>Learner Mode</strong> and <strong>Differential Diagnosis (Beta)</strong> in the popup to test both highlight styles.</li>
+        <li>Use <strong>Toggle Dark Mode</strong> above to verify contrast in light and dark themes.</li>
+      </ol>
+      <div class="stats">
+        <span class="stat-pill">15 DDx Cards</span>
+        <span class="stat-pill">76 DDx Triggers</span>
+        <span class="stat-pill">1,109 Learner Mode Entries</span>
+        <span class="stat-pill">Updated 2026-12-05</span>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>1. Synthetic Clinic Notes</h2>
+      <p class="subtitle">Realistic clinical prose mixing symptoms, conditions, abbreviations, and medications.</p>
+
+      <div class="note-box">
+        <div class="note-label">Neuro-Ophthalmology Consult</div>
+        <p>
+          68-year-old male presents with acute onset binocular diplopia and mild right eye pain for 3 days.
+          He also notes intermittent oscillopsia when walking and a new temporal headache.
+          Past ocular history significant for POAG on latanoprost QHS OU and pseudophakia OU.
+          Exam shows partial CN III palsy with pupil involvement; urgent CTA ordered to rule out PCOM aneurysm.
+        </p>
+      </div>
+
+      <div class="note-box">
+        <div class="note-label">Retina Clinic Follow-Up</div>
+        <p>
+          54-year-old female with PDR and history of PRP OU presents with new floaters and photopsias OS for 24 hours,
+          followed by painless loss of vision in the superior visual field. She previously had transient visual loss
+          lasting 5 minutes last month. Fundus exam shows vitreous hemorrhage obscuring the macula and suspected RRD.
+        </p>
+      </div>
+
+      <div class="note-box">
+        <div class="note-label">Anterior Segment / Urgent Care</div>
+        <p>
+          32-year-old contact lens wearer presents with severe photophobia, epiphora, foreign body sensation,
+          and a chronic red eye OD. Slit lamp reveals a 2 mm corneal ulcer with anterior chamber cell and flare.
+          Started on moxifloxacin hourly and cyclopentolate BID; advised to discontinue contact lenses.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. ROS Negation Guard</h2>
+      <p class="subtitle">Negated symptoms on the left should NOT receive DDx underlines. Positive symptoms on the right SHOULD be underlined.</p>
+      <div class="ros-grid">
+        <div class="note-box">
+          <div class="note-label">Should NOT Underline (Negated)</div>
+          <p>
+            Patient denies headache. No photophobia. Without diplopia. Negative for floaters.
+            Denies flashes. No eye pain. Denies epiphora. Without night blindness.
+          </p>
+        </div>
+        <div class="note-box">
+          <div class="note-label">Should Underline (Positive)</div>
+          <p>
+            Patient reports headache, photophobia, and binocular diplopia. Endorses new floaters and flashes.
+            Complains of eye pain, epiphora, and worsening night blindness.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. All Differential Diagnosis (DDx) Triggers</h2>
+      <p class="subtitle">Every trigger currently in <code>ddx.json</code>. <strong>DDx</strong> = indigo dashed underline (hover peek &rarr; click card). <strong>Dual</strong> = coral underline with a <em>View DDx</em> button inside the Learner Mode bubble.</p>
+      
+            <div class="category-block">
+              <h3>Symptoms <span class="count-pill">15 cards</span></h3>
+              
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Loss of Vision</div>
+                  <div class="ddx-triggers"><span class="trigger-item">loss of vision <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">vision loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">visual loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">decreased vision <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">blurred vision <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">acute vision loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">sudden vision loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">sudden loss of vision <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">chronic vision loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">progressive vision loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Transient Visual Phenomena</div>
+                  <div class="ddx-triggers"><span class="trigger-item">transient visual phenomena <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">positive visual phenomena <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">visual hallucinations <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">palinopsia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">entoptic phenomena <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Floaters</div>
+                  <div class="ddx-triggers"><span class="trigger-item">floaters <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">new floaters <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">eye floaters <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">vitreous floaters <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Flashes &amp; Photopsias</div>
+                  <div class="ddx-triggers"><span class="trigger-item">flashes <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">flashing lights <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">photopsia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">photopsias <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">dysphotopsia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">dysphotopsias <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Diplopia (Double Vision)</div>
+                  <div class="ddx-triggers"><span class="trigger-item">diplopia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">double vision <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">monocular diplopia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">binocular diplopia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">transient diplopia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">intermittent diplopia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Oscillopsia</div>
+                  <div class="ddx-triggers"><span class="trigger-item">oscillopsia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">bouncing vision <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Night Blindness (Nyctalopia)</div>
+                  <div class="ddx-triggers"><span class="trigger-item">night blindness <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">nyctalopia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">poor night vision <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Transient Visual Loss (TVL)</div>
+                  <div class="ddx-triggers"><span class="trigger-item">transient visual loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">transient vision loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">TVL <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">transient monocular vision loss <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">TMVL <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">amaurosis fugax <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">transient visual obscurations <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">TVO <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Photophobia</div>
+                  <div class="ddx-triggers"><span class="trigger-item">photophobia <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">light sensitivity <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Headache (Ophthalmic Approach)</div>
+                  <div class="ddx-triggers"><span class="trigger-item">headache <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">new headache <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">severe headache <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">temporal headache <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">periorbital headache <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">HA <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Eye &amp; Peri-Orbital Pain</div>
+                  <div class="ddx-triggers"><span class="trigger-item">eye pain <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">ocular pain <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">periorbital pain <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">peri-orbital pain <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">orbital pain <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">pain on eye movement <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">pain with eye movement <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Epiphora (Tearing)</div>
+                  <div class="ddx-triggers"><span class="trigger-item">epiphora <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">excessive tearing <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">watery eye <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">watery eyes <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Foreign Body Sensation &amp; Itching</div>
+                  <div class="ddx-triggers"><span class="trigger-item">foreign body sensation <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">gritty sensation <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">ocular itching <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">itchy eyes <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">itchy eye <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">eye itching <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Problems Opening Eyelids</div>
+                  <div class="ddx-triggers"><span class="trigger-item">problems opening eyes <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">difficulty opening eyes <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">trouble opening eyes <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">apraxia of eyelid opening <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+                <div class="ddx-row">
+                  <div class="ddx-card-name">Chronic Red Eye</div>
+                  <div class="ddx-triggers"><span class="trigger-item">chronic red eye <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">persistent red eye <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span><span class="trigger-item">red eye <span class="tag tag-ddx" title="DDx-only underline">DDx</span></span></div>
+                </div>
+                
+            </div>
+            
+    </section>
+
+    <section class="card">
+      <h2>4. Learner Mode Showcase</h2>
+      <p class="subtitle">Conditions, abbreviations, two-meaning abbreviations, and Canada/USA medications.</p>
+
+      <div class="term-group">
+        <h3>Conditions (with offline overviews &amp; EyeWiki links)</h3>
+        <div class="term-wall"></div>
+      </div>
+
+      <div class="term-group">
+        <h3>Abbreviations (full meaning + EyeWiki article)</h3>
+        <div class="term-wall">AKC &bull; VKC &bull; DALK &bull; DMEK &bull; DSAEK &bull; ACIOL &bull; Trab &bull; APD &bull; RAPD &bull; DCR &bull; DVD &bull; FFA &bull; WFA &bull; BAF &bull; FAF &bull; ICG</div>
+      </div>
+
+      <div class="term-group">
+        <h3>Two-Meaning / Ambiguous Abbreviations</h3>
+        <div class="term-wall">PPV &bull; CME &bull; PVD &bull; MAR &bull; DM &bull; OCP &bull; CIN &bull; SCD &bull; SLE</div>
+      </div>
+
+      <div class="term-group">
+        <h3>Medications (EyeWiki-linked)</h3>
+        <div class="term-wall"></div>
+      </div>
+
+      <div class="term-group">
+        <h3>Medications (Tooltip-only: Generic / Brand &amp; Drug Class)</h3>
+        <div class="term-wall"></div>
+      </div>
+
+      <details>
+        <summary>Expand all 0 primary Learner Mode terms</summary>
+        <div class="term-wall" style="margin-top: 10px;"></div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>5. Editable EMR Sandbox</h2>
+      <p class="subtitle">Test typing acronyms (e.g., <code>poag</code>, <code>amd</code>) and slash templates (<code>/exam</code>, <code>/normal</code>, <code>/postop</code>). Underlines should NEVER appear inside these boxes.</p>
+      <textarea placeholder="Try typing /exam or /normal or diplopia here..."></textarea>
+      <div class="editable-box" contenteditable="true">Contenteditable EMR box &mdash; try typing /postop, headache, or photophobia here.</div>
+    </section>
+  </main>
+
+  <footer>
+    OphthoScribe Test Page &mdash; 100% static, zero tracking, zero external requests.
+  </footer>
+
+  <script>
+    const btn = document.getElementById("themeToggle");
+    btn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      btn.textContent = isDark ? "Toggle Light Mode" : "Toggle Dark Mode";
+    });
+  </script>
+</body>
+</html>
